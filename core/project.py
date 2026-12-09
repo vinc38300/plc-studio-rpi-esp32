@@ -22,6 +22,20 @@ DEFAULT_PROJECT = {
         "key_path": "",
         "remote_dir": "/home/pi/rpi-plc",
     },
+    "target": "rpi",          # "rpi" | "esp32" : cible de déploiement du projet
+    "esp32": {
+        "host": "",
+        "port": 80,
+        "board": "esp32s3-carte-io",
+        "scan_ms": 500,
+        "hostname": "plc-esp32",
+        "wifi_ssid": "",
+        "open_writes": False,
+        "pulses": "",         # entrées impulsionnelles : "GPIO:RFxxx[:antirebond_ms], ..." (ex. "14:RF500:5")
+        "ethernet": "",       # JSON avancé : kwargs de network.LAN (W5500 SPI, PHY RMII)
+        "ip": "",             # IP fixe facultative : "ip,masque,passerelle,dns" (sinon DHCP)
+        "web": True,          # héberger les pages web (SCADA / synoptique / page Invité) sur la carte
+    },
     "plc": {
         "scan_time_ms": 100,
         "gpio_config": {},
@@ -82,6 +96,14 @@ class Project:
     @property
     def rpi(self) -> dict:
         return self.data.setdefault("rpi", {})
+
+    @property
+    def target(self) -> str:
+        return self.data.get("target", "rpi")
+
+    @property
+    def esp32(self) -> dict:
+        return self.data.setdefault("esp32", {})
 
     @property
     def plc_config(self) -> dict:

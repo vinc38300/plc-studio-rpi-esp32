@@ -1,0 +1,90 @@
+{
+  "id": "esp32p4-carte-io",
+  "label": "ESP32-P4 + carte E/S existante (à définir selon la carte de développement)",
+  "target": "esp32",
+  "mcu": "esp32p4",
+  "runtime": "micropython",
+  "scan_ms_default": 300,
+  "card": {
+    "source": "sortie_GPIO.sch (KiCad, rev 1.0, 2021-10-19) + moteur plc_engine.py",
+    "relays_j7": {
+      "connector": "J7 (2x10)",
+      "pins_vcc": [
+        1,
+        2
+      ],
+      "pins_gnd": [
+        19,
+        20
+      ],
+      "signals": "broches 3 à 18",
+      "active_low": true,
+      "k_numbering": "K1..K8 = broches impaires (3,5,..17), K9..K16 = broches paires (4,6,..18)"
+    },
+    "inputs": {
+      "count": 8,
+      "pullup": "10 kΩ vers 3,3 V par entrée (schéma), contact sec vers GND",
+      "tor_gpio": [
+        14,
+        15,
+        18,
+        23,
+        24,
+        25,
+        8,
+        7
+      ]
+    },
+    "i2c": {
+      "sda": 2,
+      "scl": 3,
+      "ads1115": [
+        {
+          "addr": "0x48",
+          "channels": [
+            "ANA0",
+            "ANA1",
+            "ANA2",
+            "ANA3"
+          ]
+        },
+        {
+          "addr": "0x49",
+          "channels": [
+            "ANA4",
+            "ANA5",
+            "ANA6",
+            "ANA7"
+          ]
+        },
+        {
+          "addr": "0x4A",
+          "channels": [
+            "ANA8",
+            "ANA9",
+            "ANA10",
+            "ANA11"
+          ]
+        }
+      ]
+    },
+    "power": {
+      "j20": "borne +5V/GND pour l'alimentation des relais",
+      "rail_5v": "+5V commun entre J4 (RPi), J7 et J20",
+      "rail_3v3": "alimente pull-ups et ADS1115 (quelques mA)"
+    }
+  },
+  "logical_to_physical": {
+    "description": "Table à remplir selon la carte P4 retenue (le P4 offre davantage de GPIO que le S3).",
+    "relay_k": {},
+    "tor": {},
+    "i2c": {
+      "sda": null,
+      "scl": null
+    }
+  },
+  "network": "Ethernet filaire ou Wi-Fi via ESP32-C6 compagnon (le P4 n'a pas de radio intégrée)",
+  "warnings": [
+    "MicroPython >= 1.27 requis pour le P4 (support récent) : valider le brochage et la version du firmware au banc."
+  ]
+}

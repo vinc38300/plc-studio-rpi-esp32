@@ -1,0 +1,195 @@
+{
+  "id": "rpi-carte-io",
+  "label": "Raspberry Pi + carte E/S (16 relais, 8 TOR, 3 ADS1115)",
+  "target": "rpi",
+  "runtime": "cpython",
+  "scan_ms_default": 100,
+  "card": {
+    "source": "sortie_GPIO.sch (KiCad, rev 1.0, 2021-10-19) + moteur plc_engine.py",
+    "relays_j7": {
+      "connector": "J7 (2x10)",
+      "pins_vcc": [
+        1,
+        2
+      ],
+      "pins_gnd": [
+        19,
+        20
+      ],
+      "signals": "broches 3 à 18",
+      "active_low": true,
+      "k_numbering": "K1..K8 = broches impaires (3,5,..17), K9..K16 = broches paires (4,6,..18)"
+    },
+    "inputs": {
+      "count": 8,
+      "pullup": "10 kΩ vers 3,3 V par entrée (schéma), contact sec vers GND",
+      "tor_gpio": [
+        14,
+        15,
+        18,
+        23,
+        24,
+        25,
+        8,
+        7
+      ]
+    },
+    "i2c": {
+      "sda": 2,
+      "scl": 3,
+      "ads1115": [
+        {
+          "addr": "0x48",
+          "channels": [
+            "ANA0",
+            "ANA1",
+            "ANA2",
+            "ANA3"
+          ]
+        },
+        {
+          "addr": "0x49",
+          "channels": [
+            "ANA4",
+            "ANA5",
+            "ANA6",
+            "ANA7"
+          ]
+        },
+        {
+          "addr": "0x4A",
+          "channels": [
+            "ANA8",
+            "ANA9",
+            "ANA10",
+            "ANA11"
+          ]
+        }
+      ]
+    },
+    "power": {
+      "j20": "borne +5V/GND pour l'alimentation des relais",
+      "rail_5v": "+5V commun entre J4 (RPi), J7 et J20",
+      "rail_3v3": "alimente pull-ups et ADS1115 (quelques mA)"
+    }
+  },
+  "relays": [
+    {
+      "k": 1,
+      "j7_pin": 3,
+      "gpio": 5
+    },
+    {
+      "k": 2,
+      "j7_pin": 5,
+      "gpio": 11
+    },
+    {
+      "k": 3,
+      "j7_pin": 7,
+      "gpio": 9
+    },
+    {
+      "k": 4,
+      "j7_pin": 9,
+      "gpio": 10
+    },
+    {
+      "k": 5,
+      "j7_pin": 11,
+      "gpio": 22
+    },
+    {
+      "k": 6,
+      "j7_pin": 13,
+      "gpio": 27
+    },
+    {
+      "k": 7,
+      "j7_pin": 15,
+      "gpio": 17
+    },
+    {
+      "k": 8,
+      "j7_pin": 17,
+      "gpio": 4
+    },
+    {
+      "k": 9,
+      "j7_pin": 4,
+      "gpio": 6
+    },
+    {
+      "k": 10,
+      "j7_pin": 6,
+      "gpio": 13
+    },
+    {
+      "k": 11,
+      "j7_pin": 8,
+      "gpio": 19
+    },
+    {
+      "k": 12,
+      "j7_pin": 10,
+      "gpio": 26
+    },
+    {
+      "k": 13,
+      "j7_pin": 12,
+      "gpio": 21
+    },
+    {
+      "k": 14,
+      "j7_pin": 14,
+      "gpio": 20
+    },
+    {
+      "k": 15,
+      "j7_pin": 16,
+      "gpio": 16
+    },
+    {
+      "k": 16,
+      "j7_pin": 18,
+      "gpio": 12
+    }
+  ],
+  "pins": {
+    "relay_k": {
+      "1": 5,
+      "2": 11,
+      "3": 9,
+      "4": 10,
+      "5": 22,
+      "6": 27,
+      "7": 17,
+      "8": 4,
+      "9": 6,
+      "10": 13,
+      "11": 19,
+      "12": 26,
+      "13": 21,
+      "14": 20,
+      "15": 16,
+      "16": 12
+    },
+    "tor": {
+      "1": 14,
+      "2": 15,
+      "3": 18,
+      "4": 23,
+      "5": 24,
+      "6": 25,
+      "7": 8,
+      "8": 7
+    },
+    "i2c": {
+      "sda": 2,
+      "scl": 3
+    }
+  },
+  "notes": [
+    "Profil de référence : les numéros de GPIO sont des numéros BCM du Raspberry Pi (identiques à ceux de gpio_config des projets)."
+  ]
+}

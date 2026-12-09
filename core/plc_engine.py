@@ -1762,7 +1762,9 @@ class PLCEngine:
             # ── Mode hebdomadaire ou simple ───────────────────────────
             hebdo = block.get("hebdo_mode", False)   # True = plannings par jour
 
-            def _in_range(h_deb, m_deb, h_fin, m_fin):
+            # now_min en argument par défaut (et non en fermeture) : une fermeture sur une variable locale
+            # de exec_block fait planter MicroPython (segfault) ; comportement identique en CPython.
+            def _in_range(h_deb, m_deb, h_fin, m_fin, now_min=now_min):
                 """True si now_min est dans la plage, gère enjambement minuit."""
                 deb = int(h_deb) * 60 + int(m_deb)
                 fin = int(h_fin) * 60 + int(m_fin)

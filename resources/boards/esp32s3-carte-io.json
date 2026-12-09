@@ -1,0 +1,189 @@
+{
+  "id": "esp32s3-carte-io",
+  "label": "ESP32-S3 (DevKitC-1 N16R8) + carte E/S existante",
+  "target": "esp32",
+  "mcu": "esp32s3",
+  "runtime": "micropython",
+  "scan_ms_default": 500,
+  "card": {
+    "source": "sortie_GPIO.sch (KiCad, rev 1.0, 2021-10-19) + moteur plc_engine.py",
+    "relays_j7": {
+      "connector": "J7 (2x10)",
+      "pins_vcc": [
+        1,
+        2
+      ],
+      "pins_gnd": [
+        19,
+        20
+      ],
+      "signals": "broches 3 à 18",
+      "active_low": true,
+      "k_numbering": "K1..K8 = broches impaires (3,5,..17), K9..K16 = broches paires (4,6,..18)"
+    },
+    "inputs": {
+      "count": 8,
+      "pullup": "10 kΩ vers 3,3 V par entrée (schéma), contact sec vers GND",
+      "tor_gpio": [
+        14,
+        15,
+        18,
+        23,
+        24,
+        25,
+        8,
+        7
+      ]
+    },
+    "i2c": {
+      "sda": 2,
+      "scl": 3,
+      "ads1115": [
+        {
+          "addr": "0x48",
+          "channels": [
+            "ANA0",
+            "ANA1",
+            "ANA2",
+            "ANA3"
+          ]
+        },
+        {
+          "addr": "0x49",
+          "channels": [
+            "ANA4",
+            "ANA5",
+            "ANA6",
+            "ANA7"
+          ]
+        },
+        {
+          "addr": "0x4A",
+          "channels": [
+            "ANA8",
+            "ANA9",
+            "ANA10",
+            "ANA11"
+          ]
+        }
+      ]
+    },
+    "power": {
+      "j20": "borne +5V/GND pour l'alimentation des relais",
+      "rail_5v": "+5V commun entre J4 (RPi), J7 et J20",
+      "rail_3v3": "alimente pull-ups et ADS1115 (quelques mA)"
+    }
+  },
+  "logical_to_physical": {
+    "description": "Identifiant logique = numéro BCM de la carte (celui des projets). Le HAL ESP32 le convertit en GPIO ESP32.",
+    "relay_k": {
+      "1": {
+        "logical": 5,
+        "esp_gpio": 4
+      },
+      "2": {
+        "logical": 11,
+        "esp_gpio": 5
+      },
+      "3": {
+        "logical": 9,
+        "esp_gpio": 6
+      },
+      "4": {
+        "logical": 10,
+        "esp_gpio": 7
+      },
+      "5": {
+        "logical": 22,
+        "esp_gpio": 10
+      },
+      "6": {
+        "logical": 27,
+        "esp_gpio": 11
+      },
+      "7": {
+        "logical": 17,
+        "esp_gpio": 12
+      },
+      "8": {
+        "logical": 4,
+        "esp_gpio": 13
+      },
+      "9": {
+        "logical": 6,
+        "esp_gpio": 14
+      },
+      "10": {
+        "logical": 13,
+        "esp_gpio": 15
+      },
+      "11": {
+        "logical": 19,
+        "esp_gpio": 16
+      },
+      "12": {
+        "logical": 26,
+        "esp_gpio": 17
+      },
+      "13": {
+        "logical": 21,
+        "esp_gpio": 18
+      },
+      "14": {
+        "logical": 20,
+        "esp_gpio": 21
+      },
+      "15": {
+        "logical": 16,
+        "esp_gpio": 38
+      },
+      "16": {
+        "logical": 12,
+        "esp_gpio": 39
+      }
+    },
+    "tor": {
+      "1": {
+        "logical": 14,
+        "esp_gpio": 40
+      },
+      "2": {
+        "logical": 15,
+        "esp_gpio": 41
+      },
+      "3": {
+        "logical": 18,
+        "esp_gpio": 42
+      },
+      "4": {
+        "logical": 23,
+        "esp_gpio": 47
+      },
+      "5": {
+        "logical": 24,
+        "esp_gpio": 48
+      },
+      "6": {
+        "logical": 25,
+        "esp_gpio": 1
+      },
+      "7": {
+        "logical": 8,
+        "esp_gpio": 2
+      },
+      "8": {
+        "logical": 7,
+        "esp_gpio": null
+      }
+    },
+    "i2c": {
+      "sda": 8,
+      "scl": 9
+    }
+  },
+  "warnings": [
+    "À VALIDER sur la carte réelle : choix de GPIO basé sur les broches libres usuelles de l'ESP32-S3 avec PSRAM octale (évite 0,3,19,20,26-37,43-46).",
+    "26 signaux (16 relais + 8 TOR + SDA/SCL) pour 25 GPIO libres : l'entrée TOR8 n'est pas affectée en direct. Solutions : expandeur MCP23017, module sans PSRAM octale, ou n'utiliser que les relais/entrées nécessaires (le projet chauffage n'en utilise que 4 et 2).",
+    "Relais actifs bas : état des broches au reset à vérifier au banc ; alimenter les relais en 5 V séparé (J20), masses communes."
+  ]
+}

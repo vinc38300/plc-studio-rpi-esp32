@@ -302,6 +302,7 @@ footer {
   <div class="nav-section">Déploiement RPi</div>
   <a href="#deploy">Déploiement SSH</a>
   <a href="#rpi-monitor">Moniteur RPi en direct</a>
+  <a href="#esp32">Cible ESP32 (S3 / P4)</a>
   <a href="#tailscale-headscale">Tailscale / Headscale</a>
   <a href="#server">Serveur autonome</a>
   <a href="#setup-autonomy">setup_autonomy.sh</a>
@@ -341,6 +342,7 @@ footer {
   <a href="#syn-anim">Symboles animés (7)</a>
   <a href="#syn-images">Import d'images</a>
   <a href="#syn-vue">Mode vue opérateur</a>
+  <a href="#guest">Page Invité</a>
   <a href="#pwa">Application mobile PWA</a>
   <a href="#validation">Validation du câblage FBD</a>
 
@@ -386,8 +388,10 @@ footer {
     <li><a href="#carithm">Bloc CArithm — Code C embarqué</a></li>
     <li><a href="#carte-io">Matériel — Carte E/S NTC40</a></li>
     <li><a href="#deploy">Déploiement sur Raspberry Pi</a></li>
-    <li><a href="#tests">🧪 Tests automatisés — parité studio/RPi</a></li>
+    <li><a href="#esp32">🧩 Cible ESP32 (S3 / P4)</a></li>
+    <li><a href="#tests">🧪 Tests automatisés — parité studio/RPi / ESP32</a></li>
     <li><a href="#scada-intro">Interface SCADA distante</a></li>
+    <li><a href="#guest">🌐 Page Invité</a></li>
     <li><a href="#api">Référence API REST</a></li>
     <li><a href="#exemples">Exemples de programmes</a></li>
     <li><a href="#telegram">Bot Telegram — alertes & commandes</a></li>
@@ -548,8 +552,8 @@ sudo i2cdetect -y 1
 <p>Deux paquets Debian sont fournis : l'un pour le <strong>PC</strong> (Studio), l'autre pour le <strong>Raspberry Pi</strong> (serveur autonome). Ils s'installent indépendamment.</p>
 <table>
   <tr><th>Paquet</th><th>Cible</th><th>Installation</th><th>Contenu</th></tr>
-  <tr><td><code>rpi-plc-studio_3.5-21.deb</code></td><td>PC Linux (Kubuntu / Ubuntu / Debian)</td><td><code>sudo apt install ./rpi-plc-studio_3.5-21.deb</code></td><td>Application dans <code>/opt/rpi-plc-studio</code>, lanceur <code>rpi-plc-studio</code>, entrée de menu <em>Électronique</em>, association des fichiers <code>.plcproj</code></td></tr>
-  <tr><td><code>rpi-plc_3.5-12-serveur.deb</code></td><td>Raspberry Pi (Bookworm / Bullseye, 32 ou 64 bits)</td><td><code>sudo apt install ./rpi-plc_3.5-12-serveur.deb</code></td><td>Serveur dans <code>/opt/rpi-plc</code>, service systemd <code>rpi-plc</code>, données dans <code>~/rpi-plc-data</code></td></tr>
+  <tr><td><code>rpi-plc-studio_3.5-29.deb</code></td><td>PC Linux (Kubuntu / Ubuntu / Debian)</td><td><code>sudo apt install ./rpi-plc-studio_3.5-29.deb</code></td><td>Application dans <code>/opt/rpi-plc-studio</code>, lanceur <code>rpi-plc-studio</code>, entrée de menu <em>Électronique</em>, association des fichiers <code>.plcproj</code>, déploiement RPi <em>et</em> ESP32 (dossier <code>esp32/</code> embarqué)</td></tr>
+  <tr><td><code>rpi-plc_3.5-16-serveur.deb</code></td><td>Raspberry Pi (Bookworm / Bullseye, 32 ou 64 bits)</td><td><code>sudo apt install ./rpi-plc_3.5-16-serveur.deb</code></td><td>Serveur dans <code>/opt/rpi-plc</code> (dont la page Invité <code>guest.py</code>), service systemd <code>rpi-plc</code>, données dans <code>~/rpi-plc-data</code></td></tr>
 </table>
 
 <h3>Ce que fait l'installation</h3>
@@ -593,6 +597,15 @@ sudo i2cdetect -y 1
   <tr><th>Entrée de menu</th><th>Raccourci</th><th>Action</th></tr>
   <tr><td>📌 Configurer les GPIO…</td><td>Ctrl+G</td><td>Ouvre le configurateur visuel de broches GPIO</td></tr>
   <tr><td>🚀 Déployer</td><td>F7</td><td>Déploiement SSH vers le Raspberry Pi</td></tr>
+</table>
+
+<h3>Menu ESP32</h3>
+<table>
+  <tr><th>Entrée de menu</th><th>Action</th></tr>
+  <tr><td>Déployer vers ESP32…</td><td>Ouvre le dialogue de déploiement ESP32 (test de la carte, déploiement, export du runtime ; IP fixe, Ethernet, impulsions, interface web, services). Voir <a href="#esp32">Cible ESP32</a>.</td></tr>
+  <tr><td>Cible du projet (RPi / ESP32)…</td><td>Choisit la cible enregistrée dans le projet (<code>target</code>). Quand elle vaut <code>esp32</code>, <kbd>F7</kbd> « Déployer » ouvre le dialogue ESP32 et le moniteur en direct vise la carte.</td></tr>
+  <tr><td>📡 Moniteur ESP32 en direct</td><td>Même principe que le moniteur RPi : interroge <code>/api/state</code> de la carte (lecture sans login) et envoie les actions du synoptique à la carte (jeton demandé une fois, sauf lecture seule).</td></tr>
+  <tr><td>⏹ Arrêter le moniteur</td><td>Coupe la surveillance en cours (RPi ou ESP32).</td></tr>
 </table>
 
 <h3>Palette d'exemples rapides</h3>
@@ -1352,6 +1365,11 @@ sudo i2cdetect -y 1
     <div class="block-card-desc">Envoie un message Telegram personnalisé quand IN reste actif (anti-parasite réglable), puis un message de retour à la normale. Autant de blocs que nécessaire, chacun avec son texte. Voir § <a href="#telegram">Bot Telegram</a>.</div>
     <div class="block-ports"><span class="port-in">IN</span></div>
   </div>
+  <div class="block-card">
+    <div class="block-card-header"><span class="block-badge" style="color:#29b6f6;border-color:#29b6f640">TELEGRAM_BTN</span><span class="block-card-title">Bouton Telegram</span></div>
+    <div class="block-card-desc">Ajoute un bouton <strong>ON / OFF</strong> dans le bot Telegram. Au clic, la variable indiquée (nom d'une DV, bit <code>Mx</code> ou registre <code>RFx</code>) passe à 1 ou 0, comme le bouton du SCADA. Trois champs : <em>texte du bouton</em>, <em>variable pilotée</em>, <em>commande</em> (ex. <code>booster</code> donne <code>/booster</code>). Sans entrée ni sortie : il suffit de poser le bloc. Seules les variables déclarées dans un bloc sont pilotables. Aucun effet au scan (RPi, simulation studio et ESP32). Voir § <a href="#telegram">Bot Telegram</a>.</div>
+    <div class="block-ports"><span class="port-in">—</span></div>
+  </div>
 </div>
 
 
@@ -2009,6 +2027,91 @@ journalctl -u rpi-plc -n 50       <span class="comment"># 50 dernières lignes</
 
 
 <!-- ════════════════════════════════════════════════════════════ -->
+<h2 id="esp32"><span class="icon">🧩</span> Cible ESP32 (S3 / P4)</h2>
+
+<div class="section-intro">
+  Un projet peut être déployé sur une carte <strong>ESP32-S3</strong> ou <strong>ESP32-P4</strong> (MicroPython) au lieu d'un Raspberry Pi. La carte exécute le même programme, héberge les mêmes pages web (SCADA, synoptique, page Invité) et offre les mêmes services (historique, recettes, sauvegardes, calibration, rapports, Telegram, MQTT, connexion). Le déploiement RPi n'est pas modifié : un projet garde <code>target = rpi</code> tant qu'on ne change pas sa cible.
+</div>
+
+<h3>Principe</h3>
+<p>L'ESP32 exécute le moteur <strong>du studio</strong> (<code>core/plc_engine.py</code>), <em>transformé au moment du déploiement</em> en source MicroPython par <code>core/mpy_build.py</code>. Ce n'est pas une troisième copie du moteur à maintenir. Les services (Telegram, MQTT, historique) s'accrochent au scan sans toucher au moteur ; le serveur web (<code>web_mp.py</code>) reprend les URL et les réponses JSON du serveur RPi, donc <strong>les pages du RPi fonctionnent telles quelles</strong> (les 39 routes qu'elles appellent sont implémentées).</p>
+
+<h3>Déployer</h3>
+<div class="steps">
+  <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Premier chargement d'une carte neuve</strong> (USB, une seule fois) : voir <a href="#esp32-premier">Premier chargement</a> ci-dessous.</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Renseigner la carte</strong> : adresse, port (80), profil (<code>esp32s3-carte-io</code>, <code>esp32p4-carte-io</code>), pas de scan (500 ms), Wi-Fi, nom d'hôte, jeton ; en option IP fixe, Ethernet, entrées impulsionnelles, interface web et services.</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Déployer</strong> (<kbd>F7</kbd> si la cible est ESP32) : seuls les fichiers modifiés sont envoyés (md5), la carte redémarre si le runtime a changé (pas pour les seules pages ou le synoptique). Une carte à l'ancien runtime 0.1 est mise à niveau automatiquement. Les réglages faits depuis la page web de la carte (Telegram, MQTT, connexion, Wi-Fi) sont <strong>conservés</strong> sauf s'ils sont fournis dans le dialogue.</div></div>
+</div>
+
+<h3 id="esp32-premier">Premier chargement d'une carte neuve (USB, une seule fois)</h3>
+<p>Ensuite tout passe par le réseau avec le bouton « Déployer ». Procédure non testée sur une vraie carte.</p>
+<div class="steps">
+  <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Flasher MicroPython.</strong> Télécharger le firmware sur <code>micropython.org/download</code> : pour une ESP32-S3 N16R8, la variante <em>ESP32_GENERIC_S3</em> avec <em>SPIRAM_OCT</em> ; pour l'ESP32-P4, le firmware P4 en version 1.27 ou plus. Installer les outils : <code>pip install esptool mpremote</code> (sous Linux, ajouter son utilisateur au groupe <code>dialout</code>).
+<pre><code>esptool.py --chip esp32s3 --port /dev/ttyACM0 erase_flash
+esptool.py --chip esp32s3 --port /dev/ttyACM0 write_flash -z 0x0 firmware.bin</code></pre>
+  L'adresse d'écriture dépend de la puce : <code>0x0</code> pour le S3, <code>0x2000</code> pour le P4 (suivre la page du firmware si elle indique autre chose). Si la carte n'est pas détectée, maintenir le bouton BOOT en la branchant.</div></div>
+  <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Exporter le runtime.</strong> Menu <em>ESP32 › Déployer vers ESP32…</em> : renseigner au minimum le <strong>jeton</strong> (obligatoire pour déployer ensuite), le profil de carte, le <strong>Wi-Fi (SSID et mot de passe)</strong> et le nom d'hôte ; si besoin IP fixe, Ethernet, impulsions, services. Cliquer sur <em>Exporter le runtime…</em> et choisir un dossier (moteur, modules, <code>main.py</code>, <code>config.json</code>, pages web, synoptique). Le mot de passe Wi-Fi n'est pas mémorisé par le studio : le ressaisir avant l'export.</div></div>
+  <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Copier sur la carte et redémarrer</strong> (environ une minute) :
+<pre><code>mpremote connect auto cp -r /chemin/du/dossier/. :
+mpremote connect auto reset</code></pre></div></div>
+  <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Vérifier puis prendre le relais par le réseau.</strong> <code>mpremote connect auto repl</code> affiche ce que fait la carte ; l'adresse IP est dans la liste des clients de la box, ou dans le REPL : <code>import network; network.WLAN().ifconfig()</code> (le nom <code>plc-esp32.local</code> peut aussi fonctionner). Dans le dialogue, renseigner l'adresse et le jeton, <em>Tester la carte</em> (doit afficher <code>esp32-rt 0.2</code>), puis <em>Déployer</em>.</div></div>
+</div>
+<p>Sans programme déployé, la carte démarre quand même : le serveur répond, les sorties restent relâchées et l'interface web est disponible à <code>http://&lt;adresse&gt;/scada</code>. Si le Wi-Fi ne se connecte pas, vérifier le SSID / mot de passe (ré-exporter) puis relire les messages dans le REPL.</p>
+
+<h3>Réseau : Wi-Fi, Ethernet, IP fixe</h3>
+<table>
+  <tr><th>Réglage</th><th>Valeur</th></tr>
+  <tr><td>IP fixe</td><td><code>ip[,masque[,passerelle[,dns]]]</code>, vide = DHCP. Masque par défaut 255.255.255.0 ; passerelle et DNS par défaut <code>x.y.z.1</code>. S'applique à l'Ethernet s'il est configuré, sinon au Wi-Fi.</td></tr>
+  <tr><td>Ethernet</td><td>JSON des arguments de <code>network.LAN()</code>. Les noms de constantes sont des textes (<code>"phy_type": "PHY_IP101"</code>), les broches des entiers (<code>cs</code>, <code>int</code>, <code>reset</code>, <code>power</code>, <code>mdc</code>, <code>mdio</code>, <code>ref_clk</code>) et <code>"spi": {"id": 1, "sck": 12, "mosi": 11, "miso": 13}</code> construit le bus SPI.<br>P4 (RMII) : <code>{"phy_type":"PHY_IP101","phy_addr":1,"mdc":31,"mdio":52,"power":51}</code><br>W5500 (SPI) : <code>{"spi":{"id":1,"sck":12,"mosi":11,"miso":13},"phy_type":"PHY_W5500","phy_addr":1,"cs":10,"int":4}</code></td></tr>
+  <tr><td>Repli</td><td>Si l'Ethernet ne monte pas dans les 20 s, le Wi-Fi (s'il est configuré) prend le relais. <code>/api/info</code> donne l'état des interfaces.</td></tr>
+</table>
+
+<h3>Entrées impulsionnelles (compteurs S0, débitmètres)</h3>
+<p>Champ <code>pulses</code> : <code>GPIO:RFxxx[:antirebond_ms], …</code> (ex. <code>14:RF500:5</code>). GPIO est l'identifiant logique de la carte d'E/S s'il existe dans le profil, sinon le numéro de GPIO de l'ESP32. Chaque front descendant (contact vers GND, pull-up interne) est compté par interruption, anti-rebond 5 ms par défaut ; le registre <code>RFxxx</code> reçoit le compteur à chaque scan. <strong>Écrire une valeur dans le registre</strong> (0 depuis le synoptique ou l'API) remet le compteur à cette valeur.</p>
+
+<h3>Interface web de la carte</h3>
+<ul>
+  <li><code>http://&lt;carte&gt;/</code> (accueil), <code>/scada</code>, <code>/synoptic</code> (<code>?mobile=1</code>), <code>/login</code> : mêmes pages que le RPi, copiées dans <code>web/*.gz</code> au déploiement (~165 Ko). Le synoptique du projet est envoyé avec (<code>synoptic.json</code>) et reste modifiable depuis la page.</li>
+  <li><strong>Page Invité</strong> sur le port web + 1 (voir <a href="#guest">Page Invité</a>).</li>
+  <li><strong>Historique</strong> en <em>mémoire vive</em> : canaux analogiques + variables des widgets « courbe » ou demandées par les pages, 720 points toutes les 30 s par défaut (config <code>history</code>). Perdu au redémarrage de la carte (pas d'usure de la flash).</li>
+  <li>Recettes (<code>recipes.json</code>), sauvegardes versionnées du programme (<code>backups/</code>, 10 conservées, sauvegarde automatique à chaque déploiement), calibration des sondes, rapports HTML / CSV / JSON : comme le RPi.</li>
+</ul>
+
+<h3>Connexion, Telegram, MQTT</h3>
+<p>Ces services se règlent dans le champ « Services (JSON) » du dialogue, ou ensuite depuis les pages web de la carte :</p>
+<pre><code>{"auth":     {"enabled": true, "username": "admin", "password": "…"},
+ "telegram": {"enabled": true, "token": "123:ABC", "chat_ids": ["12345"]},
+ "mqtt":     {"enabled": true, "host": "192.168.1.10", "port": 1883, "username": "", "password": ""}}</code></pre>
+<ul>
+  <li><strong>Connexion :</strong> cookie de session (24 h), mot de passe converti en empreinte (sel + SHA-256) <em>avant</em> l'envoi : il n'est jamais écrit en clair sur la carte. Verrouillage 5 min après 5 échecs. Les pages et toutes les écritures demandent la connexion ; la <strong>lecture de <code>/api/state</code> reste libre</strong> (moniteur du studio) sauf <code>"open_reads": false</code>. Le jeton du studio garde tous les droits.</li>
+  <li><strong>Telegram :</strong> alarmes de sondes et d'entrées TOR, blocs <code>TELEGRAM</code> et <code>TELEGRAM_BTN</code>, commandes <code>/status /temp /relais /on /off /consigne /recette /rapport /notifs /plcstart /plcstop /boutons</code>, rapport quotidien. HTTPS direct vers api.telegram.org, messages en file d'attente (jamais bloquants pour le scan). Pour connaître votre <code>chat_id</code> : envoyer <code>/start</code> au bot, il répond avec votre ID.</li>
+  <li><strong>MQTT :</strong> blocs <code>mqtt</code> (<code>reg_out</code> alimenté par le topic, <code>reg_in</code> publié, <code>stale_timeout</code>), keepalive Venus OS. Client MQTT 3.1.1 intégré, QoS 0.</li>
+</ul>
+
+<h3>Ce que la carte ne fait pas</h3>
+<table>
+  <tr><th>Fonction</th><th>État sur ESP32</th></tr>
+  <tr><td>Envoi d'e-mails</td><td>non implémenté</td></tr>
+  <tr><td>Sondes DS18B20 (1-Wire)</td><td>non gérées par le HAL actuel</td></tr>
+  <tr><td>HTTPS pour l'interface web</td><td>HTTP seulement : réseau local de confiance, ou Tailscale</td></tr>
+  <tr><td>Socket.IO (mise à jour poussée)</td><td>non : les pages passent seules en interrogation périodique (<code>/api/state</code>)</td></tr>
+  <tr><td>Historique persistant (SQLite 1 an)</td><td>remplacé par un historique en mémoire vive, perdu au redémarrage</td></tr>
+  <tr><td>Rapports PDF / mises en page avancées</td><td>rapport HTML / CSV / JSON simplifié</td></tr>
+</table>
+
+<h3>Scan, flottants, mémoire</h3>
+<ul>
+  <li><strong>Scan :</strong> estimé à 0,2–0,5 s sur ESP32-S3 (non mesuré sur carte) ; d'où 500 ms par défaut. Le moteur mesure le pas réel pour que les temporisations restent exactes.</li>
+  <li><strong>Flottants 32 bits</strong> sur la plupart des firmwares : les compteurs d'heures ou d'énergie perdent de la précision au-delà de ~16 millions d'unités.</li>
+  <li><strong>Mémoire :</strong> les pages web, l'historique et Telegram (TLS) demandent de la RAM : prévoir une carte avec PSRAM (ESP32-S3 N16R8). Sans PSRAM, réduire <code>history.points</code> ou décocher « Interface web ».</li>
+  <li><strong>Flash :</strong> limiter la fréquence de sauvegarde de <code>backup_store.json</code>.</li>
+</ul>
+
+<div class="note"><div class="ci">ℹ</div><p><strong>Correctif <code>prog_h</code> :</strong> une fonction interne de <code>prog_h</code> capturait la variable locale <code>now_min</code> ; cette fermeture dans le très gros <code>exec_block</code> faisait planter MicroPython (segfault sur MicroPython 1.22 PC). <code>now_min</code> est désormais un argument par défaut, sans changement de comportement en CPython. Autres pièges MicroPython évités dans les services : <code>next(iterateur, defaut)</code> et les <code>lambda</code> avec argument par défaut ne sont pas fiables.</p></div>
+
+<div class="warn"><div class="ci">⚠</div><p><strong>Non validé sur matériel :</strong> brochage ESP32-S3 (26 signaux pour 25 GPIO libres avec PSRAM octale : TOR 8 sans GPIO direct), état des broches au reset, Wi-Fi / NTP, Ethernet réel (RMII, W5500), interruptions d'impulsions, TLS vers Telegram, durée réelle du scan, profil P4, firmware ≥ 1.27. Tout le reste a été testé sous MicroPython « unix » avec un faux <code>machine</code>, un faux <code>network</code>, un faux serveur Telegram et un faux courtier MQTT.</p></div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
 <h2 id="tests"><span class="icon">🧪</span> Tests automatisés — parité studio/RPi</h2>
 
 <p class="section-intro">
@@ -2055,6 +2158,27 @@ python3 tests/parity_fuzz.py --editor-keys tests/editor_keys.json --ignore-named
 <h3 id="test-deployer">tests/test_deployer_md5.py — vérification du déployeur</h3>
 <p>Sans argument : simule un RPi avec un dossier local. Teste la lecture des md5, un fichier absent, un fichier de <strong>même taille mais de contenu différent</strong> (le cas que la comparaison par taille seule ne détecte pas), un chemin avec espace/apostrophe, et la détection par <code>smart_check</code>.</p>
 <pre><code>python3 tests/test_deployer_md5.py</code></pre>
+
+<h3 id="test-telegram-guest">Tests Telegram, page Invité et zoom mobile</h3>
+<table>
+  <tr><th>Fichier</th><th>Vérifie</th></tr>
+  <tr><td><code>tests/test_bloc_telegram.py</code></td><td>Bloc <code>TELEGRAM</code> : un seul message tant que le défaut dure, message « retour à la normale », message mal formé sans exception, aucun effet sans bot</td></tr>
+  <tr><td><code>tests/test_bouton_telegram.py</code></td><td>Bloc <code>TELEGRAM_BTN</code> : <code>/boutons</code>, commandes <code>/&lt;cmd&gt;</code> ON/OFF, liste blanche, chat non autorisé refusé, <code>/menu</code></td></tr>
+  <tr><td><code>tests/test_guest.py</code></td><td>Page Invité : liste blanche automatique, commandes hors page refusées (403), page supprimée = 404</td></tr>
+  <tr><td><code>tests/test_synoptic_zoom.py</code></td><td>Boutons + / − / ⌖ du synoptique mobile, zoom conservé au redimensionnement, barre des pages masquée sur la page Invité</td></tr>
+</table>
+
+<h3 id="test-esp32">Banc ESP32 — tests/esp32_parity/</h3>
+<p>Rejoue les scénarios sur le moteur CPython et sur le moteur transformé sous MicroPython (<code>apt install micropython</code>, version 1.22 testée), avec un faux <code>machine</code> (<code>fake_machine.py</code>) et un faux <code>network</code> (<code>fake_network.py</code>) :</p>
+<table>
+  <tr><th>Fichier</th><th>Vérifie</th></tr>
+  <tr><td><code>test_hal.py</code>, <code>test_dt.py</code></td><td>sondes simulées → niveau des broches ; pas de scan réel</td></tr>
+  <tr><td><code>test_pulses_netboot.py</code></td><td>impulsions (anti-rebond, remise à zéro, préchargement), IP fixe, Ethernet (RMII / W5500), repli Wi-Fi, historique, recettes, sauvegardes, calibration</td></tr>
+  <tr><td><code>test_deployer.py</code></td><td>déploiement de bout en bout, idempotence, mise à jour du runtime, jeton refusé</td></tr>
+  <tr><td><code>e2e_full.py</code></td><td>58 contrôles sur la carte complète : pages et connexion, Telegram (faux serveur d'API), MQTT (faux courtier), page Invité, historique, recettes, sauvegardes, rapports, redéploiement qui conserve la config</td></tr>
+  <tr><td><code>drive.py</code> + <code>cmp.py</code></td><td>parité CPython / MicroPython : 89 types de blocs × 12 variantes (1068 cas) → 87 types identiques ; <code>localtime</code> et <code>prog_h</code> ne diffèrent que par le fuseau (UTC du banc contre Europe/Paris du shim)</td></tr>
+</table>
+<div class="note"><div class="ci">ℹ</div><p>MicroPython « unix » : si le banc plante sur un gros jeu de cas, lancer par lots avec <code>micropython -X heapsize=64M</code>.</p></div>
 
 <h3>Avant un déploiement</h3>
 <p>Enchaîner les trois tests après une modification du moteur ou du déployeur :</p>
@@ -2660,6 +2784,8 @@ INPUT(GPIO14 « Alarme Chaudière ») ──► TELEGRAM
   <tr><th>Commande</th><th>Description</th></tr>
   <tr><td><code>/temp</code></td><td>Toutes les températures avec indicateur coloré</td></tr>
   <tr><td><code>/relais</code></td><td>État des relais K1 à K10</td></tr>
+  <tr><td><code>/boutons</code> (ou <code>/btn</code>, <code>/commandes</code>)</td><td>Boutons ON / OFF des blocs « Bouton Telegram » du programme, avec leur état</td></tr>
+  <tr><td><code>/booster</code>, <code>/booster on</code>, <code>/booster off</code></td><td>Exemple de commande définie par un bloc « Bouton Telegram » (le nom est celui du champ <em>commande</em> ; <code>/menu</code> liste celles du programme)</td></tr>
   <tr><td><code>/on K3</code></td><td>Activer le relais K3 (GPIO correspondant)</td></tr>
   <tr><td><code>/off K3</code></td><td>Désactiver le relais K3</td></tr>
   <tr><td><code>/status</code></td><td>État général du PLC (RUN/STOP, cycles, erreurs)</td></tr>
@@ -3406,6 +3532,30 @@ sudo tailscale up
 
 
 <!-- ════════════════════════════════════════════════════════════ -->
+<h2 id="guest"><span class="icon">🌐</span> Page Invité</h2>
+
+<div class="section-intro">
+  Il suffit de <strong>nommer</strong> une page du synoptique « Invité » (ou « Invités », « Guest » ; accents, casse et décorations ignorés) dans l'éditeur de synoptique. Au déploiement, le serveur diffuse cette page — et elle seule — sur un <strong>second port</strong> du réseau local (par défaut port web + 1, soit 5001) : des personnes de passage peuvent commander la chaudière sans voir ni atteindre les autres pages, le SCADA ou l'éditeur.
+</div>
+
+<h3>Fonctionnement</h3>
+<ul>
+  <li>Dans l'éditeur du studio, la page est marquée d'un <strong>🌐</strong> dans la barre des pages (infobulle : « diffusée seule sur le réseau local, commandes limitées aux widgets de cette page »).</li>
+  <li>Le serveur relit <code>synoptic.json</code> toutes les 3 s : ajouter, renommer ou supprimer la page ne demande <strong>aucun redémarrage</strong> (page supprimée : le port répond 404).</li>
+  <li><strong>Liste blanche automatique :</strong> seules les variables des widgets « commandables » posés sur la page (interrupteurs, boutons, consignes…) sont écrivables ; une consigne est bornée à son min/max. Ni démarrage/arrêt du PLC, ni forçage hors page, ni sauvegarde du synoptique. Les commandes hors liste blanche sont refusées (403) et journalisées.</li>
+  <li><strong>Lecture limitée :</strong> l'état envoyé ne contient que les variables utilisées par les widgets de la page ; la navigation vers d'autres pages est retirée.</li>
+  <li>Les écritures réutilisent exactement les routes du serveur principal (mêmes effets : forçage GPIO, DV liées, sauvegarde des DV…) après validation.</li>
+  <li>Le module ne peut pas perturber le serveur principal : port déjà pris ou erreur sont journalisés et ignorés.</li>
+</ul>
+
+<h3>Configuration facultative (config.json)</h3>
+<pre><code>"guest": {"enabled": true, "port": 5001, "host": "0.0.0.0"}</code></pre>
+
+<div class="warn"><div class="ci">⚠</div><p>La page Invité est faite pour un <strong>réseau local de confiance</strong> : elle n'a pas de login propre. N'ouvrez pas son port sur internet ; pour un accès distant, passer par Tailscale / Headscale.</p></div>
+
+<div class="note"><div class="ci">ℹ</div><p>Disponible aussi sur ESP32 (voir <a href="#esp32">Cible ESP32</a>) : mêmes règles, port web + 1.</p></div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
 <h2 id="pwa"><span class="icon">📱</span> Application mobile PWA</h2>
 
 <div class="section-intro">
@@ -3424,6 +3574,9 @@ sudo tailscale up
   <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Ouvrir Safari</strong> et naviguer vers <code>http://[IP]:5000/scada</code></div></div>
   <div class="step"><div class="step-num">2</div><div class="step-body">Icône <strong>Partager</strong> (carré avec flèche) → <em>"Sur l'écran d'accueil"</em></div></div>
 </div>
+
+<h3>Zoom sur téléphone</h3>
+<p>Sur écran étroit (ou avec <code>?mobile=1</code>), le synoptique affiche trois boutons flottants : <strong>+</strong>, <strong>−</strong> et <strong>⌖</strong> (retour à la vue d'ensemble, aussi par double-tap). Le zoom au pincement est autorisé et le niveau de zoom est conservé quand l'écran est redimensionné ou tourné.</p>
 
 <h3>Fonctionnement hors-ligne</h3>
 <p>Le Service Worker (<code>sw.js</code>) met en cache les ressources statiques. Quand le RPi est hors réseau :</p>

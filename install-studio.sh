@@ -239,7 +239,7 @@ fi
 info "Sources : $SRC_ROOT"
 
 # Créer la structure dans /opt
-mkdir -p "$APP_DIR"/{core,ui,resources,rpi_server/static,rpi_server/templates}
+mkdir -p "$APP_DIR"/{core,ui,resources,esp32/shims,rpi_server/static,rpi_server/templates}
 
 # Copier (sans les fichiers .old et "copie")
 rsync_or_cp() {
@@ -261,6 +261,7 @@ cp "$SRC_ROOT/migrate_project.py" "$APP_DIR/" 2>/dev/null || true
 rsync_or_cp "$SRC_ROOT/core"      "$APP_DIR/core"      && ok "→ core/"
 rsync_or_cp "$SRC_ROOT/ui"        "$APP_DIR/ui"        && ok "→ ui/"
 rsync_or_cp "$SRC_ROOT/resources" "$APP_DIR/resources" && ok "→ resources/"
+[ -d "$SRC_ROOT/esp32" ] && rsync_or_cp "$SRC_ROOT/esp32" "$APP_DIR/esp32" && ok "→ esp32/ (runtime ESP32)"
 
 # rpi_server (pour le déploiement depuis le studio)
 for f in server.py guest.py auth.py backup_manager.py calibration.py config.json \

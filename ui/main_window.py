@@ -535,6 +535,14 @@ class MainWindow(QMainWindow):
         rpi_menu.addAction("📤 Envoyer un synoptique indépendant…", self._send_synoptic_to_rpi)
         rpi_menu.addAction("🗑 Supprimer tous les synoptiques du RPi", self._clear_synoptic_on_rpi)
 
+        # ESP32 (S3 / P4)
+        esp_menu = mb.addMenu("ESP32")
+        esp_menu.addAction("Déployer vers ESP32…", self._open_deploy_esp32)
+        esp_menu.addAction("Cible du projet (RPi / ESP32)…", self._choose_target)
+        esp_menu.addSeparator()
+        esp_menu.addAction("📡 Moniteur ESP32 en direct", self._start_esp32_monitor)
+        esp_menu.addAction("⏹ Arrêter le moniteur", self._stop_rpi_monitor)
+
         # Synoptique
         syn_menu = mb.addMenu("Synoptique")
         syn_menu.addAction("Ouvrir l'éditeur de synoptique", self._open_synoptic, "F8")
@@ -1084,6 +1092,8 @@ class MainWindow(QMainWindow):
 
     def _start_rpi_monitor(self):
         """Démarre le monitoring en direct depuis le RPi."""
+        if self.project and self.project.data.get("target", "rpi") == "esp32":
+            return self._start_esp32_monitor()
         from PyQt5.QtWidgets import QInputDialog, QLineEdit
 
         # Récupérer l'URL du RPi depuis le projet
@@ -1141,6 +1151,43 @@ class MainWindow(QMainWindow):
 
         self.log_terminal.append_log(f"[MONITOR] Démarrage surveillance {url}")
         self.statusBar().showMessage(f"Connexion RPi en direct → {url}…")
+
+    def _start_esp32_monitor(self):
+        """Moniteur en direct d'une carte ESP32 : même polling /api/state, sans login (lecture libre),
+        et le synoptique envoie ses actions à la carte (jeton Bearer demandé une fois si nécessaire)."""
+        from PyQt5.QtWidgets import QInputDialog, QLineEdit
+        esp = self.project.esp32
+        host, port = esp.get("host", ""), esp.get("port", 80)
+        default_url = f"http://{host}:{port}" if host else "http://192.168.1.60"
+        url, ok = QInputDialog.getText(self, "Moniteur ESP32 en direct", "URL de la carte ESP32 :", text=default_url)
+        if not ok or not url.strip():
+            return
+        url = url.strip().rstrip("/")
+        self._stop_rpi_monitor()
+        if self.engine._running:
+            self.engine.stop()
+            self.sim_label.setText("◎ SIMULATION ARRÊTÉE")
+            self.sim_label.setStyleSheet("color: #8b949e; font-size:11px;")
+        token = getattr(self, "_esp32_token", "") or esp.get("token", "")
+        if not token and not esp.get("open_writes", False):
+            token, ok = QInputDialog.getText(
+                self, "Moniteur ESP32 en direct",
+                "Jeton de la carte (pour les actions du synoptique ; vide = lecture seule) :", QLineEdit.Password)
+            if not ok:
+                return
+            self._esp32_token = token.strip()
+            token = self._esp32_token
+        self._rpi_monitor = RpiMonitor(url, parent=self)
+        self._rpi_monitor.state_received.connect(self._on_plc_update)
+        self._rpi_monitor.connected.connect(self._on_rpi_monitor_connected)
+        self._rpi_monitor.disconnected.connect(self._on_rpi_monitor_disconnected)
+        self._rpi_monitor.start_monitoring()
+        try:
+            self._synoptic_win.editor.set_rpi_endpoint(url, token)
+        except Exception:
+            pass
+        self.log_terminal.append_log(f"[MONITOR] Démarrage surveillance ESP32 {url}")
+        self.statusBar().showMessage(f"Connexion ESP32 en direct → {url}…")
 
     def _stop_rpi_monitor(self):
         """Arrête le monitoring en direct."""
@@ -1732,6 +1779,8 @@ class MainWindow(QMainWindow):
         self._push_analog_config_to_synoptic(analog_config)
 
     def _open_deploy(self):
+        if self.project.data.get("target", "rpi") == "esp32":
+            return self._open_deploy_esp32()
         from ui.deploy_dialog import DeployDialog
         from PyQt5.QtCore import QEventLoop, QTimer
         prog = self.editor.get_engine_program()
@@ -1758,6 +1807,38 @@ class MainWindow(QMainWindow):
         dlg = DeployDialog(rpi_cfg_deploy, prog, self, synoptic=syn, fbd_diagram=fbd_diag)
         dlg.deploy_done.connect(lambda ok: self._on_deploy_done(ok, dlg.rpi_config))
         dlg.exec_()
+
+    def _open_deploy_esp32(self):
+        from ui.esp32_deploy_dialog import Esp32DeployDialog
+        prog = self.editor.get_engine_program()
+        if not prog:
+            QMessageBox.warning(self, "Programme vide",
+                "Ajouter au moins un bloc avant de déployer.")
+            return
+        plc = self.project.data.get("plc", {})
+        dlg = Esp32DeployDialog(self.project.esp32, prog, plc.get("gpio_config", {}), plc.get("analog_config", {}), self,
+                                 synoptic=self.project.data.get("synoptic"))
+        def _ok(success):
+            if success:
+                self.project.data["esp32"].update(dlg.esp32_config)
+                self.project.data["esp32"].pop("password", None)
+                self.project.dirty = True
+                host = dlg.esp32_config.get("host", "")
+                self.log_terminal.append_log(f"[OK] Déployé sur ESP32 {host}")
+                self.statusBar().showMessage(f"Déployé sur ESP32 {host}", 5000)
+        dlg.deploy_done.connect(_ok)
+        dlg.exec_()
+
+    def _choose_target(self):
+        from PyQt5.QtWidgets import QInputDialog
+        items = ["Raspberry Pi (rpi)", "ESP32 (esp32)"]
+        cur = 1 if self.project.data.get("target", "rpi") == "esp32" else 0
+        item, ok = QInputDialog.getItem(self, "Cible du projet",
+            "Cible de déploiement (F7 « Déployer » suivra ce choix) :", items, cur, False)
+        if ok:
+            self.project.data["target"] = "esp32" if item.startswith("ESP32") else "rpi"
+            self.project.dirty = True
+            self.statusBar().showMessage(f"Cible du projet : {self.project.data['target']}", 4000)
 
     def _on_deploy_done(self, success: bool, rpi_config: dict):
         if success:

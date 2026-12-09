@@ -105,6 +105,29 @@ Corrections appliquées sur le moteur RPi (le studio sert de référence) :
 - `BACKUP` (41 blocs) non affecté (aucun changement de code ne le concerne).
 - Conclusion : ce projet peut être redéployé sans changement de comportement attendu.
 
+### Phase 10 — Bloc « Bouton Telegram », page Invité, zoom mobile, fusion avec la version ESP32
+- **Nouveau bloc FBD `TELEGRAM_BTN`** (type compilé `telegram_btn`, champs `label` / `target` / `cmd`) : déclaratif, sans entrée ni sortie. Le bot Telegram du RPi lit les blocs du programme déployé (`_tg_buttons`) et propose `/boutons` et `/<cmd>` avec boutons ON/OFF ; clic = `write_dv` (même chemin que le SCADA), seuls les blocs du programme sont pilotables (liste blanche). Sur les trois moteurs c'est un **no-op** : `core/plc_engine.py` (studio, donc aussi ESP32 par transformation MicroPython), `rpi_server/server.py`.
+- Page Invité (`rpi_server/guest.py`, port web + 1) et correctif de zoom mobile (`synoptic.html` : boutons + / − / ⌖, viewport avec zoom autorisé, zoom conservé au re-calage).
+- **Fusion avec la version ESP32** : les 15 fichiers modifiés étaient identiques entre la base et la version ESP32 (qui ne touche que `core/project.py`, `ui/main_window.py` et ajoute `core/boards.py`, `core/deployer_esp32.py`, `core/mpy_build.py`, `esp32/`, `ui/esp32_deploy_dialog.py`) → aucun conflit.
+- Vérifications : tous les tests existants inchangés (parité studio/serveur, isolation, md5, bloc TELEGRAM) ; nouveaux `tests/test_bouton_telegram.py`, `tests/test_guest.py`, `tests/test_synoptic_zoom.py`. **Banc ESP32 rejoué sous MicroPython 1.22.1** (`apt install micropython`) sur le programme réel v5_14_2_1 (183 blocs dont `telegram_btn`) : 8 scénarios, 3592 valeurs comparées, seules 8 différences, toutes sur RF371 (heure UTC/Paris, attendu) ; décision DT et « Cause DT » identiques. Scénarios Booster (6) identiques entre CPython et MicroPython. `tests/esp32_parity/test_deployer.py` de bout en bout (déploiement, idempotence, mise à jour du runtime, mauvais jeton refusé) : OK avec ce programme.
+- Constat sur le programme du projet (pas sur le code) : « Cause DT » affiche 5 (poêle) à la place de 6 (hors-gel) quand le poêle chauffe, même avec le Booster, car le code 5 est testé avant le 6.
+
+### Phase 11 — Vérification ESP32 contre GIT, bug `prog_h` sous MicroPython, .deb et doc (2026-12-06)
+- Comparaison `Archive.zip` (ESP32) / `ArchiveGIT.zip` : moteur, `server.py`, `telegram_bot.py`, `guest.py`, `block_editor.py`, `fbd_canvas.js`, synoptique RPi identiques. Seul écart GIT non repris côté ESP32 : l'étiquette 🌐 de la page Invité dans `ui/synoptic_canvas.js` (copie du studio, que `install-studio.sh` recopie en `rpi_server/static/`), plus `.gitignore` et `config.example.json` : repris.
+- `install-studio.sh` ne copiait pas `esp32/` : corrigé (le déploiement ESP32 aurait échoué après une installation par script).
+- `resources/plc_engine.py` (copie) était périmée (sans `telegram_btn`) : resynchronisée.
+- **Bug trouvé** : `prog_h` plante MicroPython (fermeture sur `now_min`, voir `docs/ESP32_INTEGRATION.md`). Corrigé dans `core/plc_engine.py` (argument par défaut). `server.py` non concerné.
+- Banc CPython / MicroPython : 89 types x 12 variantes, 87 identiques, `localtime` et `prog_h` = fuseau horaire seulement. Test de bout en bout du déployeur ESP32 : OK.
+- Constat : `core/project.py` déclare `pulses`, `ethernet`, `ip` (ESP32) mais rien ne les utilise dans `deployer_esp32.py`, le dialogue, `hal_esp32.py` ni `netboot.py`.
+- Paquets reconstruits : studio 3.5-30, serveur 3.5-16 (avec `guest.py`). `parity_fuzz` studio/RPi rejoué après correctif : 44/47 identiques, les 3 autres sont matériel/horloge.
+
+### Phase 12 — Fonctions du RPi portées sur l'ESP32 (2026-12-08)
+- Implémentés : `pulses`, Ethernet, IP fixe ; pages web (SCADA / synoptique), connexion, historique en RAM, recettes, sauvegardes,
+  calibration, rapports, page Invité, bot Telegram (blocs + boutons), MQTT (voir `docs/ESP32_INTEGRATION.md`).
+- Tests : `tests/esp32_parity/e2e_full.py` 58/58 ; `test_pulses_netboot.py` ; mise à niveau d'une carte à l'ancien runtime 0.1 : OK.
+- Défauts MicroPython découverts par ces tests : `next(it, defaut)` et `lambda x, y=...` (TypeError), corrigés.
+- Non fait : e-mails, DS18B20, HTTPS, Socket.IO, historique persistant.
+
 ---
 
 ## Outils créés (à conserver dans le projet, dossier `tests/`)

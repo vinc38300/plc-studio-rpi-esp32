@@ -627,6 +627,10 @@ class PLCEngine:
                 return f"📨 [simulation] Telegram {bid} : {block.get('msg', '')}"
             return f"TELEGRAM {bid} actif={trig}"
 
+        if btype == "telegram_btn":
+            # Bouton Telegram : purement déclaratif (le bot n'existe que sur le RPi).
+            return None
+
         if btype == "ctd":
             preset = self.read_analog(block.get("pv_ref")) if block.get("pv_ref") else block.get("preset", 10)
             # ld et cd : ports optionnels — absent = non câblé = False
@@ -1758,7 +1762,9 @@ class PLCEngine:
             # ── Mode hebdomadaire ou simple ───────────────────────────
             hebdo = block.get("hebdo_mode", False)   # True = plannings par jour
 
-            def _in_range(h_deb, m_deb, h_fin, m_fin):
+            # now_min en argument par défaut (et non en fermeture) : une fermeture sur une variable locale
+            # de exec_block fait planter MicroPython (segfault) ; comportement identique en CPython.
+            def _in_range(h_deb, m_deb, h_fin, m_fin, now_min=now_min):
                 """True si now_min est dans la plage, gère enjambement minuit."""
                 deb = int(h_deb) * 60 + int(m_deb)
                 fin = int(h_fin) * 60 + int(m_fin)
