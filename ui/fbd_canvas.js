@@ -1731,6 +1731,22 @@ function _drawCartouche(b, sel){
            b.w - 2*MARGIN/sc, b.h - 2*MARGIN/sc);
   ctx.stroke();
 
+  // ── Titre de zone en grand (lisible même très dézoomé) ──────
+  if(p.title){
+    ctx.save();
+    const _fs=Math.min(Math.max(56, 15/sc), 110);   // px monde : 56 à l'échelle 1, ≥ 15 px écran
+    ctx.font=`bold ${_fs}px 'JetBrains Mono',monospace`;
+    ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillStyle = sel ? '#58a6ff' : '#8fb4e8';
+    ctx.fillText(p.title, b.x + 30, b.y + 24, b.w - 60);
+    if(p.subtitle && sc >= 0.2){
+      ctx.font=`${Math.max(26, 10/sc)}px 'JetBrains Mono',monospace`;
+      ctx.fillStyle = '#6e7f99';
+      ctx.fillText(p.subtitle, b.x + 34, b.y + 24 + _fs*1.15, b.w - 60);
+    }
+    ctx.restore();
+  }
+
   // ── Bloc titre en bas à droite (cartouche IEC) ────────────
   const ch   = CART_H / sc;
   const cx   = b.x + b.w - 400/sc;
@@ -1854,7 +1870,10 @@ function drawBlock(b,sel){
 
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#e6edf3';ctx.font=`bold ${11/vp.scale}px 'JetBrains Mono',monospace`;
-  ctx.fillText(b.type,b.x+b.w/2,b.y+HDR/2);
+  // CONN / CONN_TX / CONN_RX : afficher l'étiquette explicite (si elle n'est pas le « Cnn » par défaut)
+  const _cl=(b.type==='CONN'||b.type==='CONN_TX'||b.type==='CONN_RX')&&b.params?b.params.label:'';
+  const _hdrTxt=(_cl&&!/^C\d+$/.test(_cl))?_cl:b.type;
+  ctx.fillText(_hdrTxt,b.x+b.w/2,b.y+HDR/2,b.w-8);
   ctx.fillStyle='#484f58';ctx.font=`${8/vp.scale}px 'JetBrains Mono',monospace`;
   ctx.fillText(b.id,b.x+b.w/2,b.y+HDR-1.5/vp.scale);
 
